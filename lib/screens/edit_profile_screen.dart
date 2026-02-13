@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/profile.dart';
 
 class EditProfileScreen extends StatefulWidget {
@@ -18,6 +19,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late TextEditingController email;
   late TextEditingController phone;
   late TextEditingController skills;
+  late TextEditingController profileImageUrl;
+  late TextEditingController backgroundImageUrl;
 
   @override
   void initState() {
@@ -27,6 +30,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     email = TextEditingController(text: widget.profile.email);
     phone = TextEditingController(text: widget.profile.phone);
     skills = TextEditingController(text: widget.profile.skills);
+    profileImageUrl = TextEditingController(text: widget.profile.profileImageUrl);
+    backgroundImageUrl =
+        TextEditingController(text: widget.profile.backgroundImageUrl);
+  }
+
+  @override
+  void dispose() {
+    name.dispose();
+    bio.dispose();
+    email.dispose();
+    phone.dispose();
+    skills.dispose();
+    super.dispose();
   }
 
   void saveProfile() {
@@ -47,11 +63,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 Navigator.pop(
                   context,
                   Profile(
-                    name: name.text,
-                    bio: bio.text,
-                    email: email.text,
-                    phone: phone.text,
-                    skills: skills.text,
+                    name: name.text.trim(),
+                    bio: bio.text.trim(),
+                    email: email.text.trim(),
+                    phone: phone.text.trim(),
+                    skills: skills.text.trim(),
+                    profileImageUrl: profileImageUrl.text,
+                    backgroundImageUrl: backgroundImageUrl.text,
                   ),
                 );
               },
@@ -63,12 +81,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
   }
 
-  Widget field(String label, TextEditingController controller) {
+Widget field(
+    String label,
+    TextEditingController controller, {
+    bool required = true,
+    String? hint,
+  }) {
     return TextFormField(
       controller: controller,
-      decoration: InputDecoration(labelText: label),
+      decoration: InputDecoration(labelText: label, hintText: hint),
       validator: (value) =>
-          value == null || value.isEmpty ? 'Required field' : null,
+          value == null || value.trim().isEmpty ? 'Required field' : null,
     );
   }
 
@@ -87,6 +110,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               field('Email', email),
               field('Phone', phone),
               field('Skills', skills),
+              field(
+                'Profile Image URL',
+                profileImageUrl,
+                required: false,
+                hint: 'https://example.com/photo.jpg',
+              ),
+              field(
+                'Background Image URL',
+                backgroundImageUrl,
+                required: false,
+                hint: 'https://example.com/background.jpg',
+              ),
               const SizedBox(height: 20),
               ElevatedButton(
                 onPressed: saveProfile,

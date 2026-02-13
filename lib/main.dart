@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
-import 'screens/profile_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'screens/profile_screen.dart';
+
+const String _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const String _supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Supabase.initialize(
-    url: 'https://kubklbfhapsrchvhkfnq.supabase.co',
-    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1YmtsYmZoYXBzcmNodmhrZm5xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA5NDc2MTQsImV4cCI6MjA4NjUyMzYxNH0.wm0y2LmluCktrPbww3UxeT_syeqSDKJ-P-dVSpnjjL8',
-  );
+  if (_supabaseUrl.isNotEmpty && _supabaseAnonKey.isNotEmpty) {
+    await Supabase.initialize(
+      url: _supabaseUrl,
+      anonKey: _supabaseAnonKey,
+    );
+  }
 
   runApp(const MyApp());
 }
