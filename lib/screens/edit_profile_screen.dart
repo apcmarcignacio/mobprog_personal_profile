@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/profile.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class EditProfileScreen extends StatefulWidget {
   final Profile profile;
@@ -29,39 +30,44 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     skills = TextEditingController(text: widget.profile.skills);
   }
 
-  void saveProfile() {
-    if (_formKey.currentState!.validate()) {
-      showDialog(
-        context: context,
-        builder: (_) => AlertDialog(
-          title: const Text('Save Changes'),
-          content: const Text('Save profile updates?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-                Navigator.pop(
-                  context,
-                  Profile(
-                    name: name.text,
-                    bio: bio.text,
-                    email: email.text,
-                    phone: phone.text,
-                    skills: skills.text,
-                  ),
-                );
-              },
-              child: const Text('Save'),
-            ),
-          ],
-        ),
-      );
-    }
+  void saveProfile() async {
+  if (_formKey.currentState!.validate()) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Save Changes'),
+        content: const Text('Save profile updates?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              final supabase = Supabase.instance.client;
+
+              await supabase
+                  .from('profiles')
+                  .update({
+                    'name': name.text,
+                    'bio': bio.text,
+                    'email': email.text,
+                    'phone': phone.text,
+                    'skills': skills.text,
+                  })
+                  .eq('id', widget.profile.id);
+
+              Navigator.pop(context); // close dialog
+              Navigator.pop(context, true); // return success
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
   }
+}
+
 
   Widget field(String label, TextEditingController controller) {
     return TextFormField(
