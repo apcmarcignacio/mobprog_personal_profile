@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class FriendsScreen extends StatefulWidget {
   const FriendsScreen({super.key});
@@ -8,12 +9,33 @@ class FriendsScreen extends StatefulWidget {
 }
 
 class _FriendsScreenState extends State<FriendsScreen> {
-  final List<String> friends = [];
+  final supabase = Supabase.instance.client;
 
-  void _addFriend(String name) {
+  List<Map<String, dynamic>> friends = [];
+
+  @override
+  void initState() {
+    super.initState();
+    fetchFriends();
+  }
+
+  Future<void> fetchFriends() async {
+    final response = await supabase
+        .from('friends')
+        .select()
+        .order('created_at');
+
     setState(() {
-      friends.add(name);
+      friends = List<Map<String, dynamic>>.from(response);
     });
+  }
+
+  Future<void> _addFriend(String name) async {
+    await supabase.from('friends').insert({
+      'name': name,
+    });
+
+    fetchFriends();
   }
 
   void _showAddFriendDialog() {
@@ -69,7 +91,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
               itemBuilder: (context, index) {
                 return ListTile(
                   leading: const Icon(Icons.person),
-                  title: Text(friends[index]),
+                  title: Text(friends[index]['name']),
                 );
               },
             ),
