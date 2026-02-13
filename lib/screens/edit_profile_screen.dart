@@ -42,8 +42,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     email.dispose();
     phone.dispose();
     skills.dispose();
-    profileImageUrl.dispose();
-    backgroundImageUrl.dispose();
     super.dispose();
   }
 
@@ -70,8 +68,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     email: email.text.trim(),
                     phone: phone.text.trim(),
                     skills: skills.text.trim(),
-                    profileImageUrl: profileImageUrl.text.trim(),
-                    backgroundImageUrl: backgroundImageUrl.text.trim(),
+                    profileImageUrl: profileImageUrl.text,
+                    backgroundImageUrl: backgroundImageUrl.text,
                   ),
                 );
               },
@@ -83,7 +81,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
   }
 
-  Widget field(
+Widget field(
     String label,
     TextEditingController controller, {
     bool required = true,
@@ -92,10 +90,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return TextFormField(
       controller: controller,
       decoration: InputDecoration(labelText: label, hintText: hint),
-      validator: (value) {
-        if (!required) return null;
-        return value == null || value.trim().isEmpty ? 'Required field' : null;
-      },
+      validator: (value) =>
+          value == null || value.trim().isEmpty ? 'Required field' : null,
     );
   }
 

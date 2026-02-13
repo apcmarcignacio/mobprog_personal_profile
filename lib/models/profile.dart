@@ -16,15 +16,13 @@ class Profile {
     required this.profileImageUrl,
     required this.backgroundImageUrl,
   });
-  factory Profile.fromMap(Map<String, dynamic> map) {
+    factory Profile.fromMap(Map<String, dynamic> map) {
     return Profile(
       name: map['name'] as String? ?? '',
       bio: map['bio'] as String? ?? '',
       email: map['email'] as String? ?? '',
       phone: map['phone'] as String? ?? '',
       skills: map['skills'] as String? ?? '',
-      profileImageUrl: map['profile_image_url'] as String? ?? '',
-      backgroundImageUrl: map['background_image_url'] as String? ?? '',
     );
   }
 
@@ -35,8 +33,6 @@ class Profile {
       'email': email,
       'phone': phone,
       'skills': skills,
-      'profile_image_url': profileImageUrl,
-      'background_image_url': backgroundImageUrl,      
     };
   }
 }
