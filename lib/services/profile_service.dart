@@ -1,21 +1,34 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../models/profile.dart';
 
 class ProfileService {
-  final _client = Supabase.instance.client;
+  SupabaseClient? _clientOrNull() {
+    try {
+      return Supabase.instance.client;
+    } catch (_) {
+      return null;
+    }
+  }
 
-  Future<Profile?> fetchProfile(String email) async {
-    final data = await _client
+  Future<Profile?> fetchProfileByEmail(String email) async {
+    final client = _clientOrNull();
+    if (client == null || email.trim().isEmpty) return null;
+
+    final response = await client
         .from('profiles')
         .select()
         .eq('email', email)
         .maybeSingle();
 
-    if (data == null) return null;
-    return Profile.fromMap(data);
+    if (response == null) return null;
+    return Profile.fromMap(response);
   }
 
   Future<void> upsertProfile(Profile profile) async {
-    await _client.from('profiles').upsert(profile.toMap(), onConflict: 'email');
+    final client = _clientOrNull();
+    if (client == null) return;
+
+    await client.from('profiles').upsert(profile.toMap());
   }
 }

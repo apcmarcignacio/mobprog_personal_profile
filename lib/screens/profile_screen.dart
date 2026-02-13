@@ -13,6 +13,8 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  final ProfileService _profileService = ProfileService();
+
   Profile profile = Profile(
     name: 'Marc Ignacio',
     bio: 'IT Student | Flutter Beginner',
@@ -20,17 +22,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
     phone: '09123456789',
     skills: 'Flutter, SQL, Java',
     profileImageUrl:
-        'https://ibb.co/hxRq7hrN',
+        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400',
     backgroundImageUrl:
         'https://images.unsplash.com/photo-1557683316-973673baf926?w=1200',
   );
 
+  bool _isLoading = true;
+
   ImageProvider<Object>? _safeNetworkImage(String url) {
-    if (url.trim().isEmpty) return null;
+    final parsed = Uri.tryParse(url.trim());
+    if (parsed == null || !(parsed.scheme == 'http' || parsed.scheme == 'https')) {
+      return null;
+    }
     return NetworkImage(url);
   }
-
-    bool _isLoading = true;
 
   @override
   void initState() {
@@ -91,44 +96,79 @@ class _ProfileScreenState extends State<ProfileScreen> {
       appBar: AppBar(
         title: const Text('My Profile'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.edit),
-            onPressed: _openEditScreen
-          )
+          IconButton(icon: const Icon(Icons.edit), onPressed: _openEditScreen),
         ],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  const CircleAvatar(radius: 50, child: Icon(Icons.person, size: 50)),
-                  const SizedBox(height: 12),
-                  Text(
-                    profile.name,
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),      
-                ),
-                  Text(profile.bio, style: const TextStyle(color: Colors.grey)),
-                  const Divider(height: 30),
-                  ListTile(leading: const Icon(Icons.email), title: Text(profile.email)),
-                  ListTile(leading: const Icon(Icons.phone), title: Text(profile.phone)),
-                  ListTile(leading: const Icon(Icons.star), title: Text(profile.skills)),
-                  const SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const FriendsScreen(),
-                        ),
-                      );
-                    },
-                    child: const Text('View Friends'),
+          : Column(
+              children: [
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 20),
+                  decoration: BoxDecoration(
+                    color: Colors.blueGrey.shade100,
+                    image: backgroundImage != null
+                        ? DecorationImage(image: backgroundImage, fit: BoxFit.cover)
+                        : null,
                   ),
-                ],
-              ),
+                  child: CircleAvatar(
+                    radius: 50,
+                    backgroundImage: avatarImage,
+                    child: avatarImage == null
+                        ? const Icon(Icons.person, size: 50)
+                        : null,
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: ListView(
+                      children: [
+                        Text(
+                          profile.name,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          profile.bio,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.grey),
+                        ),
+                        const Divider(height: 30),
+                        ListTile(
+                          leading: const Icon(Icons.email),
+                          title: Text(profile.email),
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.phone),
+                          title: Text(profile.phone),
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.star),
+                          title: Text(profile.skills),
+                        ),
+                        const SizedBox(height: 20),
+                        ElevatedButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const FriendsScreen(),
+                              ),
+                            );
+                          },
+                          child: const Text('View Friends'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
     );
   }
-}                
+}                     
