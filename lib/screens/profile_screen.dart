@@ -16,14 +16,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late Future<Profile?> futureProfile;
 
   Future<Profile?> fetchProfile() async {
-    final response = await supabase
+    final data = await supabase
         .from('profiles')
-        .select()
+        .select('*')
         .limit(1);
 
-    if (response.isEmpty) return null;
-
-    return Profile.fromJson(response.first);
+    if (data.isEmpty) return null;
+    return Profile.fromJson(data.first);
   }
 
   @override
@@ -35,9 +34,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Profile'),
-      ),
       body: FutureBuilder<Profile?>(
         future: futureProfile,
         builder: (context, snapshot) {
@@ -45,86 +41,113 @@ class _ProfileScreenState extends State<ProfileScreen> {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (snapshot.hasError) {
-            return Center(
-              child: Text('Error: ${snapshot.error}'),
-            );
-          }
-
           if (snapshot.data == null) {
-            return const Center(
-              child: Text('No profile found'),
-            );
+            return const Center(child: Text('No profile found.'));
           }
 
           final profile = snapshot.data!;
 
-          return Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                Align(
-                  alignment: Alignment.topRight,
-                  child: IconButton(
-                    icon: const Icon(Icons.edit),
-                    onPressed: () async {
-                      final updated = await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              EditProfileScreen(profile: profile),
-                        ),
-                      );
-
-                      if (updated == true) {
-                        setState(() {
-                          futureProfile = fetchProfile();
-                        });
-                      }
-                    },
+          return Column(
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 40),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Color.fromARGB(255, 19, 19, 19),
+                      Color.fromARGB(255, 58, 104, 184),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
                 ),
-                const CircleAvatar(
-                  radius: 60,
-                  backgroundImage: AssetImage('assets/marc-id.jpg'),
+                child: Column(
+                  children: [
+                    const CircleAvatar(
+                      radius: 60,
+                      backgroundImage: AssetImage('assets/marc-id.jpg'),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      profile.name,
+                      style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      profile.bio,
+                      style: const TextStyle(color: Colors.white70),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  profile.name,
-                  style: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  profile.bio,
-                  style: const TextStyle(color: Colors.grey),
-                ),
-                const Divider(height: 30),
-                ListTile(
-                  leading: const Icon(Icons.email),
-                  title: Text(profile.email),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.phone),
-                  title: Text(profile.phone),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.star),
-                  title: Text(profile.skills),
-                ),
-                const SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const FriendsScreen(),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: ListView(
+                    children: [
+                      Card(
+                        elevation: 3,
+                        child: ListTile(
+                          leading: const Icon(Icons.email),
+                          title: Text(profile.email),
+                        ),
                       ),
-                    );
-                  },
-                  child: const Text('View Friends'),
+                      Card(
+                        elevation: 3,
+                        child: ListTile(
+                          leading: const Icon(Icons.phone),
+                          title: Text(profile.phone),
+                        ),
+                      ),
+                      Card(
+                        elevation: 3,
+                        child: ListTile(
+                          leading: const Icon(Icons.star),
+                          title: Text(profile.skills),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      ElevatedButton.icon(
+                        icon: const Icon(Icons.edit),
+                        label: const Text('Edit Profile'),
+                        onPressed: () async {
+                          final updated = await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  EditProfileScreen(profile: profile),
+                            ),
+                          );
+
+                          if (updated == true) {
+                            setState(() {
+                              futureProfile = fetchProfile();
+                            });
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      ElevatedButton.icon(
+                        icon: const Icon(Icons.group),
+                        label: const Text('View Friends'),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const FriendsScreen(),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
+              ),
+            ],
           );
         },
       ),
