@@ -85,8 +85,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
                 const CircleAvatar(
-                  radius: 50,
-                  child: Icon(Icons.person, size: 50),
+                  radius: 60,
+                  backgroundImage: AssetImage('assets/marc-id.jpg'),
                 ),
                 const SizedBox(height: 12),
                 Text(
