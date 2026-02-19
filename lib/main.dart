@@ -20,18 +20,63 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'My Profile App',
+      title: 'Personal Profile App',
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        scaffoldBackgroundColor: Colors.grey[100],
+
+        // 🔥 Modern Color Scheme
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF3A68B8),
+          brightness: Brightness.light,
+        ),
+
+        scaffoldBackgroundColor: const Color(0xFFF5F7FA),
+
+        // 🔥 Modern AppBar
         appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.deepPurple,
           centerTitle: true,
+          elevation: 0,
+        ),
+
+        // 🔥 Global Elevated Button Style
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            elevation: 2,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+          ),
+        ),
+
+        // 🔥 Global Outlined Button Style
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+          ),
+        ),
+
+        // 🔥 Input Field Theme
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 14,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(15),
+            borderSide: BorderSide(
+              color: Colors.grey.shade300,
+            ),
+          ),
         ),
       ),
       home: const ProfileScreen(),
     );
   }
 }
-          

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/profile.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -13,6 +14,7 @@ class EditProfileScreen extends StatefulWidget {
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
+  bool _isSaving = false;
 
   late TextEditingController name;
   late TextEditingController bio;
@@ -30,35 +32,62 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     skills = TextEditingController(text: widget.profile.skills);
   }
 
-  void saveProfile() async {
-  if (_formKey.currentState!.validate()) {
+  @override
+  void dispose() {
+    name.dispose();
+    bio.dispose();
+    email.dispose();
+    phone.dispose();
+    skills.dispose();
+    super.dispose();
+  }
+
+  Future<void> saveProfile() async {
+    if (!_formKey.currentState!.validate()) return;
+
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
         title: const Text('Save Changes'),
-        content: const Text('Save profile updates?'),
+        content: const Text('Are you sure you want to update your profile?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Cancel'),
           ),
-          TextButton(
+          ElevatedButton(
             onPressed: () async {
-              final supabase = Supabase.instance.client;
+              Navigator.pop(context);
+              setState(() => _isSaving = true);
 
-              await supabase
-                  .from('profiles')
-                  .update({
-                    'name': name.text,
-                    'bio': bio.text,
-                    'email': email.text,
-                    'phone': phone.text,
-                    'skills': skills.text,
-                  })
-                  .eq('id', widget.profile.id);
+              try {
+                final supabase = Supabase.instance.client;
 
-              Navigator.pop(context); // close dialog
-              Navigator.pop(context, true); // return success
+                await supabase.from('profiles').update({
+                  'name': name.text.trim(),
+                  'bio': bio.text.trim(),
+                  'email': email.text.trim(),
+                  'phone': phone.text.trim(),
+                  'skills': skills.text.trim(),
+                }).eq('id', widget.profile.id);
+
+                if (!mounted) return;
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                      content: Text("Profile updated successfully")),
+                );
+
+                Navigator.pop(context, true);
+              } catch (e) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text("Error: $e")),
+                );
+              } finally {
+                if (mounted) {
+                  setState(() => _isSaving = false);
+                }
+              }
             },
             child: const Text('Save'),
           ),
@@ -66,15 +95,45 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ),
     );
   }
-}
 
+  Widget buildField(
+    String label,
+    TextEditingController controller, {
+    TextInputType? keyboardType,
+    List<TextInputFormatter>? inputFormatters,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: TextFormField(
+        controller: controller,
+        keyboardType: keyboardType,
+        inputFormatters: inputFormatters,
+        decoration: InputDecoration(
+          labelText: label,
+          filled: true,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+        ),
+        validator: (value) {
+          if (value == null || value.trim().isEmpty) {
+            return 'Required field';
+          }
 
-  Widget field(String label, TextEditingController controller) {
-    return TextFormField(
-      controller: controller,
-      decoration: InputDecoration(labelText: label),
-      validator: (value) =>
-          value == null || value.isEmpty ? 'Required field' : null,
+          if (label == 'Email' &&
+              !RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value.trim())) {
+            return 'Enter valid email';
+          }
+
+          if (label == 'Phone') {
+            if (value.length != 11) {
+              return 'Phone must be 11 digits';
+            }
+          }
+
+          return null;
+        },
+      ),
     );
   }
 
@@ -83,20 +142,37 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Edit Profile')),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         child: Form(
           key: _formKey,
           child: ListView(
             children: [
-              field('Name', name),
-              field('Bio', bio),
-              field('Email', email),
-              field('Phone', phone),
-              field('Skills', skills),
-              const SizedBox(height: 20),
+              buildField('Name', name),
+              buildField('Bio', bio),
+              buildField('Email', email,
+                  keyboardType: TextInputType.emailAddress),
+              buildField(
+                'Phone',
+                phone,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(11),
+                ],
+              ),
+              buildField('Skills', skills),
+              const SizedBox(height: 10),
               ElevatedButton(
-                onPressed: saveProfile,
-                child: const Text('Save'),
+                onPressed: _isSaving ? null : saveProfile,
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                ),
+                child: _isSaving
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : const Text('Save Changes'),
               ),
             ],
           ),
