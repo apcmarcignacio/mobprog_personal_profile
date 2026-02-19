@@ -10,6 +10,7 @@ class FriendsScreen extends StatefulWidget {
 
 class _FriendsScreenState extends State<FriendsScreen> {
   final supabase = Supabase.instance.client;
+
   List<Map<String, dynamic>> friends = [];
   bool isLoading = true;
 
@@ -20,24 +21,20 @@ class _FriendsScreenState extends State<FriendsScreen> {
   }
 
   Future<void> fetchFriends() async {
-    try {
-      final response =
-          await supabase.from('friends').select().order('created_at');
+    final response =
+        await supabase.from('friends').select().order('created_at');
 
-      if (!mounted) return;
-      setState(() {
-        friends = List<Map<String, dynamic>>.from(response);
-        isLoading = false;
-      });
-    } catch (e) {
-      setState(() => isLoading = false);
-    }
+    setState(() {
+      friends = List<Map<String, dynamic>>.from(response);
+      isLoading = false;
+    });
   }
 
   Future<void> addFriend(String name) async {
-    if (name.trim().isEmpty) return;
+    await supabase.from('friends').insert({
+      'name': name.trim(),
+    });
 
-    await supabase.from('friends').insert({'name': name.trim()});
     fetchFriends();
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -45,9 +42,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
     );
   }
 
-  Future<void> updateFriend(int id, String name) async {
-    if (name.trim().isEmpty) return;
-
+  Future<void> updateFriend(String id, String name) async {
     await supabase
         .from('friends')
         .update({'name': name.trim()})
@@ -60,7 +55,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
     );
   }
 
-  Future<void> deleteFriend(int id) async {
+  Future<void> deleteFriend(String id) async {
     await supabase.from('friends').delete().eq('id', id);
 
     fetchFriends();
@@ -109,13 +104,13 @@ class _FriendsScreenState extends State<FriendsScreen> {
     );
   }
 
-  void confirmDelete(int id) {
+  void confirmDelete(String id) {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
         title: const Text("Delete Friend"),
         content:
-            const Text("Are you sure you want to remove this friend?"),
+            const Text("Are you sure you want to delete this friend?"),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -123,7 +118,8 @@ class _FriendsScreenState extends State<FriendsScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red),
+              backgroundColor: Colors.red,
+            ),
             onPressed: () {
               Navigator.pop(context);
               deleteFriend(id);
@@ -146,9 +142,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Friends'),
-      ),
+      appBar: AppBar(title: const Text("Friends")),
       floatingActionButton: FloatingActionButton(
         onPressed: () => showAddOrEditDialog(),
         child: const Icon(Icons.add),
@@ -156,45 +150,32 @@ class _FriendsScreenState extends State<FriendsScreen> {
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
           : friends.isEmpty
-              ? const Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.group_off, size: 80, color: Colors.grey),
-                      SizedBox(height: 10),
-                      Text(
-                        "No friends added yet",
-                        style: TextStyle(fontSize: 16),
-                      ),
-                    ],
-                  ),
-                )
+              ? const Center(child: Text("No friends added yet"))
               : ListView.builder(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(16),
                   itemCount: friends.length,
                   itemBuilder: (context, index) {
                     final friend = friends[index];
 
                     return Dismissible(
                       key: Key(friend['id'].toString()),
+                      direction: DismissDirection.endToStart,
                       background: Container(
-                        padding: const EdgeInsets.only(right: 20),
                         alignment: Alignment.centerRight,
+                        padding: const EdgeInsets.only(right: 20),
                         color: Colors.red,
                         child: const Icon(Icons.delete,
                             color: Colors.white),
                       ),
-                      direction: DismissDirection.endToStart,
                       confirmDismiss: (_) async {
                         confirmDelete(friend['id']);
                         return false;
                       },
                       child: Card(
+                        margin: const EdgeInsets.only(bottom: 12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(15),
                         ),
-                        elevation: 3,
-                        margin: const EdgeInsets.only(bottom: 10),
                         child: ListTile(
                           leading: CircleAvatar(
                             backgroundColor: Theme.of(context)
@@ -202,15 +183,15 @@ class _FriendsScreenState extends State<FriendsScreen> {
                                 .primary,
                             child: Text(
                               getInitials(friend['name']),
-                              style:
-                                  const TextStyle(color: Colors.white),
+                              style: const TextStyle(
+                                  color: Colors.white),
                             ),
                           ),
                           title: Text(friend['name']),
                           trailing: IconButton(
                             icon: const Icon(Icons.edit),
-                            onPressed: () =>
-                                showAddOrEditDialog(friend: friend),
+                             onPressed: () =>
+                              showAddOrEditDialog(friend: friend),
                           ),
                         ),
                       ),
